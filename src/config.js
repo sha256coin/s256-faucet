@@ -46,7 +46,7 @@ module.exports = {
   },
   faucet: {
     minAmount: num('FAUCET_MIN_AMOUNT', 0.01),
-    maxAmount: num('FAUCET_MAX_AMOUNT', 0.1),
+    maxAmount: num('FAUCET_MAX_AMOUNT', 1),
     cooldownHours: num('FAUCET_COOLDOWN_HOURS', 24),
     topupAddress: process.env.FAUCET_TOPUP_ADDRESS || '',
   },

@@ -3,7 +3,7 @@
 Discord slash-command faucet for SHA256Coin (S256). Users run `/faucet address:<their address>`
 in Discord; the bot signs the request and sends it to this app's internal API, which validates the
 address, enforces a cooldown, and (once a real node is configured) sends a random amount of S256
-(0.01-0.1 by default) via RPC.
+(0.01-1 by default) via RPC.
 
 ## Commands
 
@@ -141,6 +141,6 @@ any funds.
 
 ## Faucet rules
 
-- Amount: random, uniform between `FAUCET_MIN_AMOUNT` and `FAUCET_MAX_AMOUNT` (default 0.01-0.1 S256).
+- Amount: random, uniform between `FAUCET_MIN_AMOUNT` and `FAUCET_MAX_AMOUNT` (default 0.01-1 S256).
 - Cooldown: `FAUCET_COOLDOWN_HOURS` (default 24h), enforced per Discord user ID **and** per
   destination address - whichever was used more recently blocks the claim.
