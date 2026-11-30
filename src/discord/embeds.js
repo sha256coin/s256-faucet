@@ -20,7 +20,7 @@ async function buildFaucetInfoEmbed({ includeBalance = false } = {}) {
         name: 'How to claim',
         value:
           'Type `/faucet` and enter your S256 address when Discord prompts for it - just the ' +
-          'address itself, e.g. `s2qxyz...` (no extra symbols needed).',
+          'address itself, e.g. `s21qxyz...` (no extra symbols needed).',
       },
       {
         name: 'Limit',

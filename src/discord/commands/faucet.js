@@ -17,7 +17,7 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) =>
     option
       .setName('address')
-      .setDescription('Your S256 wallet address, e.g. s2q... or S... (just the address, no < > symbols)')
+      .setDescription('Your S256 wallet address, e.g. s21q... or S... (just the address, no < > symbols)')
       .setRequired(true)
   );
 
@@ -64,7 +64,7 @@ async function execute(interaction) {
       await interaction.editReply(
         "That looks like the example text from the instructions, not a real address. " +
           "Replace `<your S256 address>` with your actual wallet address (no `<` or `>` needed) - " +
-          'e.g. `/faucet address:s2qxyz...`'
+          'e.g. `/faucet address:s21qxyz...`'
       );
       break;
     case 'invalid_address':
