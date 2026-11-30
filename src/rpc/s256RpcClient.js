@@ -6,7 +6,8 @@ const logger = require('../utils/logger');
  * faucet needs are wrapped.
  */
 class S256RpcClient {
-  constructor({ host, port, user, pass, wallet, walletPassphrase }) {
+  constructor({ host, port, user, pass, wallet, walletPassphrase, feeRate }) {
+    this.feeRate = feeRate;
     const path = wallet ? `/wallet/${encodeURIComponent(wallet)}` : '/';
     this.url = `http://${host}:${port}${path}`;
     this.authHeader = `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
@@ -52,7 +53,9 @@ class S256RpcClient {
         logger.warn('walletpassphrase call failed (wallet may already be unlocked):', err.message);
       });
     }
-    return this.call('sendtoaddress', [address, amount]);
+    // Explicit fee rate (sat/vB): S256 has too little traffic for the node's own
+    // fee estimation, and -fallbackfee is off, so a plain sendtoaddress fails.
+    return this.call('sendtoaddress', { address, amount, fee_rate: this.feeRate });
   }
 }
 

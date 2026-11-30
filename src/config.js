@@ -41,6 +41,8 @@ module.exports = {
     pass: process.env.S256_RPC_PASS || '',
     wallet: process.env.S256_RPC_WALLET || '',
     walletPassphrase: process.env.S256_RPC_WALLET_PASSPHRASE || '',
+    // sat/vB used for every faucet send (node fee estimation is unavailable)
+    feeRate: num('S256_FEE_RATE', 1),
   },
   faucet: {
     minAmount: num('FAUCET_MIN_AMOUNT', 0.01),
