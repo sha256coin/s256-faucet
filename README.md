@@ -82,9 +82,10 @@ before anything is sent. S256 addresses start with `S` (legacy) or `s21q` (bech3
 ## Deployment
 
 Pushing to `main` runs the tests, then `.github/workflows/deploy.yml` connects to the server with a restricted key
-whose forced command is `deploy.sh`: fetch, reset to `origin/main`, `npm install --omit=dev`, `pm2 restart`.
-It never touches `.env`, `data/` or `node_modules/`. Repo secrets: `DEPLOY_SSH_HOST`, `DEPLOY_SSH_PORT`,
-`DEPLOY_SSH_USER`, `DEPLOY_SSH_KEY`.
+whose forced command (`~/bin/deploy-faucet`) runs one fixed deploy and nothing else: `git pull --ff-only`,
+`npm install --omit=dev`, `pm2 restart s256-faucet`. The key gives no shell and cannot write files, and the server's
+host key is pinned in the workflow. The deploy never touches `.env`, `data/` or `node_modules/`.
+Repo secrets: `VPS_IP`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`.
 
 ## Technical analysis and price ticker (optional)
 
