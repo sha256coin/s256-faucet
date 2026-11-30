@@ -26,7 +26,7 @@ async function buildFaucetInfoEmbed({ includeBalance = false } = {}) {
         name: 'Limit',
         value: `Once per Discord account **and** once per address every **${config.faucet.cooldownHours}h**`,
       },
-      { name: 'Confirmation', value: 'Blocks confirm in ~5 minutes, so give your claim a few minutes to land.' }
+      { name: 'Confirmation', value: 'A block comes about every 20 minutes, so give your claim some time to confirm.' }
     )
     .setColor(0xf7931a);
 

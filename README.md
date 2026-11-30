@@ -17,7 +17,7 @@ address, enforces a cooldown, and (once a real node is configured) sends a rando
   into the current channel and pins it, unpinning any previous copy the bot posted. Since the pinned
   copy isn't refreshed automatically, re-run it whenever you want the balance (or the amount/cooldown
   text, after changing `FAUCET_MIN_AMOUNT`/`FAUCET_MAX_AMOUNT`/`FAUCET_COOLDOWN_HOURS`) updated. Needs
-  the bot to have Send Messages and Manage Messages permissions in that channel.
+  the bot to have Send Messages, Manage Messages and Pin Messages permissions in that channel.
 
 The public `/faucet` page also shows the live balance and topup address (via `GET /faucet/status`,
 unauthenticated/read-only - deliberately under `/faucet`, not `/api`, so it's covered by the same
@@ -66,7 +66,7 @@ native/optional deps. Fine for faucet-scale claim volume; the file is rewritten 
 1. **Create the Discord application**: https://discord.com/developers/applications -> New
    Application -> Bot tab -> reset/copy the token. Under OAuth2 -> URL Generator, pick the
    `applications.commands` and `bot` scopes, and under Bot Permissions pick **Send Messages** and
-   **Manage Messages** (needed for `/faucet-setup` to post and pin), then use the generated link to
+   **Manage Messages** and **Pin Messages** (needed for `/faucet-setup` to post and pin), then use the generated link to
    invite it to your server.
 
 2. Install dependencies:

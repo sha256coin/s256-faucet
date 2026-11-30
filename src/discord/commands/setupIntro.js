@@ -22,9 +22,11 @@ async function execute(interaction) {
     // Unpin any previous instructions this bot posted, so re-running the
     // command (e.g. after changing FAUCET_MIN_AMOUNT/MAX_AMOUNT) doesn't
     // leave stale copies pinned.
-    const pinned = await interaction.channel.messages.fetchPinned();
-    const ownPinned = pinned.filter((message) => message.author.id === interaction.client.user.id);
-    for (const message of ownPinned.values()) {
+    const pinned = await interaction.channel.messages.fetchPins();
+    const ownPinned = pinned.items
+      .map((item) => item.message)
+      .filter((message) => message.author.id === interaction.client.user.id);
+    for (const message of ownPinned) {
       await message.unpin().catch(() => {});
     }
 
@@ -36,7 +38,7 @@ async function execute(interaction) {
   } catch (err) {
     logger.error('Failed to post/pin faucet instructions:', err);
     await interaction.editReply(
-      "Couldn't post/pin the instructions - make sure I have Send Messages and Manage Messages permissions in this channel."
+      "Couldn't post/pin the instructions - make sure I have Send Messages and Pin Messages (and Manage Messages) permissions in this channel."
     );
   }
 }
