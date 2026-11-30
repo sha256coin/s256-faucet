@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA256Coin - Faucet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #c0c0c0;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(192, 192, 192, 0.3);
+        }
+
+        .header p {
+            color: #808080;
+            font-size: 1.1em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(192, 192, 192, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(192, 192, 192, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .status-card h3 {
+            color: #c0c0c0;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.online {
+            background: #4caf50;
+            box-shadow: 0 0 10px #4caf50;
+        }
+
+        .status-indicator.offline {
+            background: #f44336;
+            box-shadow: 0 0 10px #f44336;
+        }
+
+        .status-indicator.loading {
+            background: #ff9800;
+            box-shadow: 0 0 10px #ff9800;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(192, 192, 192, 0.1);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #808080;
+            flex-shrink: 0;
+        }
+
+        .stat-value {
+            color: #c0c0c0;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        code {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(192, 192, 192, 0.1);
+            color: #606060;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #c0c0c0;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            color: #808080;
+        }
+
+        .claim-form {
+            margin-top: 10px;
+        }
+
+        .claim-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(192, 192, 192, 0.2);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: inherit;
+            font-size: 1em;
+            margin-bottom: 14px;
+        }
+
+        .claim-input:focus {
+            outline: none;
+            border-color: rgba(192, 192, 192, 0.5);
+        }
+
+        .claim-button {
+            display: inline-block;
+            padding: 10px 22px;
+            background: #c0c0c0;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 14px;
+        }
+
+        .claim-button:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .claim-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .claim-result {
+            margin-top: 14px;
+        }
+
+        .claim-result.success {
+            color: #4caf50;
+        }
+
+        .claim-result.error {
+            color: #f44336;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ SHA256Coin</h1>
+            <p>Faucet</p>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>
+                    <span class="status-indicator loading" id="service-status"></span>
+                    ⚡ SHA256Coin Faucet
+                </h3>
+                <p>Free S256 to test wallets, tip others, or try out the network - no cost, claim it
+                    right here or via Discord below.</p>
+            </div>
+
+            <div class="status-card">
+                <h3>🌐 Claim via Website</h3>
+                <div id="rules-info-web" class="loading">Loading...</div>
+                <div id="web-claim-content" class="loading">Loading...</div>
+            </div>
+
+            <div class="status-card">
+                <h3>💬 Claim via Discord</h3>
+                <p>In our Discord server, type <code>/faucet</code> and enter your S256 wallet
+                    address when prompted - just the address itself, e.g. <code>s2qxyz...</code>
+                    (no extra symbols needed).</p>
+                <div id="rules-info-discord" class="loading">Loading...</div>
+            </div>
+
+            <div class="status-card">
+                <h3>👥 Discord Server</h3>
+                <div style="display: flex; justify-content: center;">
+                    <iframe src="https://discord.com/widget?id=1539491535651999815&theme=dark" width="600"
+                        height="500" allowtransparency="true" frameborder="0"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                        style="width: 100%; max-width: 600px; border: none; border-radius: 8px;"></iframe>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <h3>
+                    <span class="status-indicator loading" id="faucet-status"></span>
+                    💰 Faucet Wallet
+                </h3>
+                <div id="faucet-info" class="loading">Loading...</div>
+            </div>
+
+            <div class="status-card" id="dev-fund-card" hidden>
+                <h3>🚀 Support Development</h3>
+                <p>Enjoying the faucet? Help fund new features like the daily technical-analysis bot.</p>
+                <div id="dev-fund-info"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Powered by SHA256Coin |
+                <a href="https://sha256coin.eu" target="_blank">sha256coin.eu</a>
+            </p>
+            <p style="margin-top: 10px; font-size: 0.85em;">
+                Last updated: <span id="update-time">--</span>
+            </p>
+        </div>
+    </div>
+
+    <script src="/faucet/status.js" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script src="/faucet/claim.js" defer></script>
+</body>
+
+</html>
