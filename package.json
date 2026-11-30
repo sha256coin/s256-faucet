@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
+    "test": "node --test \"test/*.test.js\"",
     "deploy-commands": "node src/discord/deploy-commands.js"
   },
   "dependencies": {
