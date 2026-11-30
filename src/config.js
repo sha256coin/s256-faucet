@@ -59,10 +59,10 @@ module.exports = {
   db: {
     path: process.env.DATABASE_PATH || './data/faucet.json',
   },
-  // Optional: shown in /help and on the /faucet page (only when set) for
+  // Optional: shown in /faucet-help and on the /faucet page (only when set) for
   // people who want to support development rather than just refill the
   // faucet wallet. The BTC/BCH addresses are web-page-only (kept out of
-  // /help to keep the Discord embed short).
+  // /faucet-help to keep the Discord embed short).
   devFundAddress: process.env.DEV_FUND_ADDRESS || '',
   devFundBtcAddress: process.env.DEV_FUND_ADDRESS_BTC || '',
   devFundBchAddress: process.env.DEV_FUND_ADDRESS_BCH || '',

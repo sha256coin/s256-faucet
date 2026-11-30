@@ -6,7 +6,7 @@ const logger = require('../utils/logger');
 /**
  * @param {{ includeBalance?: boolean }} options - includeBalance defaults to
  *   false and does one extra RPC round-trip when true. Callers that render
- *   this embed fresh each time (e.g. /help) should pass true; be cautious
+ *   this embed fresh each time (e.g. /faucet-help) should pass true; be cautious
  *   opting in anywhere the result might sit around unrefreshed (e.g. pinned
  *   in a channel) since the balance will go stale as soon as the faucet
  *   pays out again.

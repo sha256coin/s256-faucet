@@ -10,7 +10,7 @@ address, enforces a cooldown, and (once a real node is configured) sends a rando
 - `/faucet address:<...>` - claim coins. The address field tolerates extra text around it (e.g.
   "here's my address: bc1q... thanks!") - it extracts the first alphanumeric token that's a
   structurally valid address, rather than requiring an exact match.
-- `/help` - posts the usage/amount/cooldown info as an ephemeral embed, including the faucet's
+- `/faucet-help` - posts the usage/amount/cooldown info as an ephemeral embed, including the faucet's
   **current balance** (queried live from the node) and its topup address if `FAUCET_TOPUP_ADDRESS`
   is set.
 - `/faucet-setup` (admin only, requires Manage Server) - posts that same embed, balance included,
@@ -82,7 +82,7 @@ native/optional deps. Fine for faucet-scale claim volume; the file is rewritten 
    - Leave `S256_RPC_*` empty to run in mock mode. Fill them in once a S256 node with RPC enabled
      is reachable.
 
-4. Register the slash commands (`/faucet`, `/help`, `/faucet-setup`):
+4. Register the slash commands (`/faucet`, `/faucet-help`, `/faucet-setup`):
    ```
    npm run deploy-commands
    ```
