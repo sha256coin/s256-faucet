@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Discord-based faucet for SHA256Coin (S256) testnet coins",
+  "license": "MIT",
   "type": "commonjs",
   "engines": {
     "node": ">=18.17.0"

@@ -92,3 +92,7 @@ Repo secrets: `VPS_IP`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`.
 Both are off unless configured. The TA post (`TA_CHANNEL_ID` plus an Anthropic key) currently reads candles from
 NonKYC, which does not list S256, so it needs a candle source before it can be used. The price ticker renames a
 channel to show the NestEx price (`PRICE_TICKER_NESTEX_CHANNEL_ID`).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
