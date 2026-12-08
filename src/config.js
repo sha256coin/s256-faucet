@@ -69,12 +69,14 @@ module.exports = {
   devFundBtcAddress: process.env.DEV_FUND_ADDRESS_BTC || '',
   devFundBchAddress: process.env.DEV_FUND_ADDRESS_BCH || '',
   // Optional: daily technical-analysis post (see src/services/taService.js).
-  // Stays disabled - the scheduler and /post-ta command both no-op - until
-  // both TA_CHANNEL_ID and ANTHROPIC_API_KEY are set. Deliberately not
-  // required() so deploying this feature can't crash-loop the app before
-  // it's configured.
+  // Stays off - the scheduler and /post-ta command both no-op - until
+  // TA_ENABLED=true and both TA_CHANNEL_ID and ANTHROPIC_API_KEY are set.
+  // The explicit switch keeps it off on a server that already has the
+  // channel and key in its .env. Deliberately not required() so deploying
+  // this feature can't crash-loop the app before it's configured.
   ta: {
-    enabled: Boolean(process.env.TA_CHANNEL_ID && process.env.ANTHROPIC_API_KEY),
+    enabled:
+      process.env.TA_ENABLED === 'true' && Boolean(process.env.TA_CHANNEL_ID && process.env.ANTHROPIC_API_KEY),
     channelId: process.env.TA_CHANNEL_ID || '',
     anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
     market: process.env.TA_MARKET || 'S256_USDT',

@@ -89,9 +89,9 @@ Repo secrets: `VPS_IP`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`.
 
 ## Technical analysis and price ticker (optional)
 
-Both are off unless configured. The TA post (`TA_CHANNEL_ID` plus an Anthropic key) currently reads candles from
-NonKYC, which does not list S256, so it needs a candle source before it can be used. The price ticker renames a
-channel to show the NestEx price (`PRICE_TICKER_NESTEX_CHANNEL_ID`).
+Both are off unless configured, and both read from NestEx. The TA post charts S256/USDT candles from NestEx's
+chart feed and adds AI commentary; it needs `TA_ENABLED=true`, `TA_CHANNEL_ID` and an Anthropic key, and is not
+switched on yet. The price ticker renames a channel to show the NestEx price (`PRICE_TICKER_NESTEX_CHANNEL_ID`).
 
 ## License
 

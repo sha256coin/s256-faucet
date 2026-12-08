@@ -13,7 +13,7 @@ async function execute(interaction) {
 
   if (!config.ta.enabled) {
     await interaction.editReply(
-      'The TA feature is not configured yet - set TA_CHANNEL_ID and ANTHROPIC_API_KEY to enable it.'
+      'The TA feature is off - set TA_ENABLED=true, TA_CHANNEL_ID and ANTHROPIC_API_KEY to turn it on.'
     );
     return;
   }

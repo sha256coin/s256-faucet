@@ -1,8 +1,7 @@
 const CHART_CANDLE_COUNT = 96; // ~24h of 15m bars - keeps the image readable
 
-// Matches nonkyc.io's own TradingView-based charting widget (dark theme,
-// teal-green up / coral-red down candles) so the generated chart looks
-// consistent with the manual screenshots this replaces.
+// TradingView's default dark theme (teal-green up / coral-red down candles),
+// the same look as the chart on the NestEx trade page.
 const CANDLE_COLORS = { up: '#26a69a', down: '#ef5350', unchanged: '#888888' };
 
 async function buildCandlestickChart(candles, { market, resolutionMinutes }) {

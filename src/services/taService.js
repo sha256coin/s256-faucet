@@ -2,7 +2,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
 const config = require('../config');
 const logger = require('../utils/logger');
-const nonkyc = require('./nonkycClient');
+const nestex = require('./nestexClient');
 const { buildCandlestickChart } = require('./chartService');
 
 const CHART_FILENAME = 'ta-chart.png';
@@ -101,7 +101,7 @@ function buildTaEmbed({ ticker, levels, narrative, market, resolutionMinutes }) 
       { name: 'Outlook', value: narrative.outlook }
     )
     .setImage(`attachment://${CHART_FILENAME}`)
-    .setFooter({ text: `Data: NonKYC (${market})` })
+    .setFooter({ text: `Data: NestEx (${market})` })
     .setColor(0xf7931a)
     .setTimestamp();
 }
@@ -110,8 +110,8 @@ async function buildDailyUpdate() {
   const { market, resolutionMinutes, lookbackHours } = config.ta;
 
   const [ticker, candles] = await Promise.all([
-    nonkyc.getTicker(market),
-    nonkyc.getCandles(market, resolutionMinutes, lookbackHours),
+    nestex.getTicker(market),
+    nestex.getCandles(market, resolutionMinutes, lookbackHours),
   ]);
 
   const levels = computeKeyLevels(candles, ticker);
@@ -138,7 +138,7 @@ async function buildDailyUpdate() {
 
 async function postDailyUpdate(client) {
   if (!config.ta.enabled) {
-    throw new Error('TA feature is not configured (missing TA_CHANNEL_ID or ANTHROPIC_API_KEY)');
+    throw new Error('TA feature is off (needs TA_ENABLED=true, TA_CHANNEL_ID and ANTHROPIC_API_KEY)');
   }
 
   const { embed, attachment } = await buildDailyUpdate();
