@@ -12,7 +12,7 @@ const router = express.Router();
 // gated by an HMAC signature - see security/hmac.js. The rate limit here is
 // defense in depth, not the primary anti-abuse control (that's the 24h
 // cooldown enforced in faucetService/db).
-const limiter = rateLimit({ windowMs: 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false });
+const limiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
 
 router.post(
   '/claim',

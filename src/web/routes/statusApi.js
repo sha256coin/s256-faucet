@@ -8,7 +8,7 @@ const router = express.Router();
 
 // Public, unauthenticated, read-only - just the faucet's current balance and
 // its topup address, meant for the /faucet landing page.
-const limiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false });
+const limiter = rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false });
 
 router.get('/status', limiter, async (req, res) => {
   let balance = null;

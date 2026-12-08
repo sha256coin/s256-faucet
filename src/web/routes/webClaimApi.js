@@ -13,7 +13,7 @@ const router = express.Router();
 // per-address/per-identity cooldown and throttle faucetService already
 // enforces for Discord claims - identity here is "web:<client ip>" instead
 // of a Discord user id.
-const limiter = rateLimit({ windowMs: 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false });
+const limiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 
 async function verifyTurnstile(token, remoteIp) {
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {

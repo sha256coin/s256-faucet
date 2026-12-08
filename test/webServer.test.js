@@ -171,3 +171,9 @@ test('internal claim: only requests signed with the shared secret get through', 
   res = await realFetch(`${base}/api/claim`, { method: 'POST', headers: incomplete.headers, body: incomplete.body });
   assert.equal(res.status, 400);
 });
+
+test('a claim that throws gets a 500 instead of a hanging request', async () => {
+  stubClaim(new Error('boom'));
+  const res = await webClaim('198.51.100.40', { address: 's21qx', turnstileToken: 'tok' }, {}, AbortSignal.timeout(5000));
+  assert.equal(res.status, 500);
+});
