@@ -51,6 +51,8 @@ async function claim(discordUserId, rawAddress) {
   }
 
   const { claimId } = reservation;
+  // A web visitor's identity is their IP address: keep it out of the logs.
+  const who = discordUserId.startsWith('web:') ? 'a web visitor' : `Discord user ${discordUserId}`;
 
   try {
     const isValid = await rpc.validateAddress(address);
@@ -63,17 +65,17 @@ async function claim(discordUserId, rawAddress) {
     const txid = await rpc.sendToAddress(address, amount);
 
     db.markClaimSent(claimId, amount, txid);
-    logger.info(`Sent ${amount} S256 to ${address} for Discord user ${discordUserId} (txid ${txid})`);
+    logger.info(`Sent ${amount} S256 to ${address} for ${who} (txid ${txid})`);
     return { ok: true, amount, txid, address };
   } catch (err) {
     db.markClaimFailed(claimId);
 
     if (err.code === RPC_WALLET_INSUFFICIENT_FUNDS) {
-      logger.warn(`Faucet wallet is empty - could not send to ${address} for Discord user ${discordUserId}`);
+      logger.warn(`Faucet wallet is empty - could not send to ${address} for ${who}`);
       return { ok: false, reason: 'faucet_empty' };
     }
 
-    logger.error(`Failed to send funds to ${address} for Discord user ${discordUserId}:`, err);
+    logger.error(`Failed to send funds to ${address} for ${who}:`, err);
     return { ok: false, reason: 'send_failed' };
   }
 }

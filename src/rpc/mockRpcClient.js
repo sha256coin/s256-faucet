@@ -38,6 +38,19 @@ class MockRpcClient {
     );
     return txid;
   }
+
+  async sendData(dataHex) {
+    const fee = 0.00000160;
+    if (fee > this.balance) {
+      const err = new Error('Insufficient funds');
+      err.code = RPC_WALLET_INSUFFICIENT_FUNDS;
+      throw err;
+    }
+    const txid = crypto.randomBytes(32).toString('hex');
+    this.balance -= fee;
+    logger.warn(`[MOCK RPC] Would send an OP_RETURN output with ${dataHex} (no real S256_RPC_* env vars configured). Fake txid: ${txid}`);
+    return txid;
+  }
 }
 
 module.exports = MockRpcClient;

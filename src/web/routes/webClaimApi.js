@@ -3,6 +3,7 @@ const rateLimit = require('express-rate-limit');
 const config = require('../../config');
 const faucetService = require('../../services/faucetService');
 const logger = require('../../utils/logger');
+const { verifyTurnstile } = require('../turnstile');
 
 const router = express.Router();
 
@@ -14,16 +15,6 @@ const router = express.Router();
 // enforces for Discord claims - identity here is "web:<client ip>" instead
 // of a Discord user id.
 const limiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
-
-async function verifyTurnstile(token, remoteIp) {
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ secret: config.turnstile.secretKey, response: token, remoteip: remoteIp }),
-  });
-  const data = await res.json().catch(() => null);
-  return Boolean(data && data.success);
-}
 
 router.post('/claim', limiter, express.json({ limit: '2kb' }), async (req, res) => {
   if (!config.turnstile.secretKey) {

@@ -20,7 +20,25 @@ if (fs.existsSync(config.db.path)) {
   claims = raw.claims || [];
 }
 
+// A web claim's identity is the visitor's IP address ("web:<ip>"). It is only
+// needed while it can block a new claim (the cooldown), so it is replaced once
+// the record is older than the cooldown or 48 hours, whichever is longer. The
+// address, amount and txid stay: they are public on the blockchain anyway.
+const IP_KEEP_MS = 48 * 60 * 60 * 1000;
+const WEB_IDENTITY_REMOVED = 'web:removed';
+
+function forgetOldIps() {
+  const cutoff = Date.now() - Math.max(IP_KEEP_MS, config.faucet.cooldownHours * 60 * 60 * 1000);
+  for (const c of claims) {
+    if (c.createdAt < cutoff && typeof c.discordUserId === 'string' && c.discordUserId.startsWith('web:') &&
+        c.discordUserId !== WEB_IDENTITY_REMOVED) {
+      c.discordUserId = WEB_IDENTITY_REMOVED;
+    }
+  }
+}
+
 function persist() {
+  forgetOldIps();
   const tmpPath = `${config.db.path}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify({ nextId, claims }));
   fs.renameSync(tmpPath, config.db.path); // atomic on POSIX, avoids a torn file on crash mid-write
@@ -87,5 +105,8 @@ function markClaimFailed(claimId) {
 function close() {
   // Every mutation persists synchronously already; nothing to flush.
 }
+
+// Records written before IPs were removed after 48 hours: clean them now.
+if (claims.length) persist();
 
 module.exports = { reserveClaim, markClaimSent, markClaimFailed, close };

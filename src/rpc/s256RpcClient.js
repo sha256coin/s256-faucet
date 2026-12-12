@@ -57,6 +57,24 @@ class S256RpcClient {
     // fee estimation, and -fallbackfee is off, so a plain sendtoaddress fails.
     return this.call('sendtoaddress', { address, amount, fee_rate: this.feeRate });
   }
+
+  /**
+   * Sends a transaction whose only payment is an OP_RETURN output carrying
+   * `dataHex` (value 0). The wallet adds inputs and a change output, at the
+   * same explicit fee rate as sendToAddress. Returns the txid.
+   */
+  async sendData(dataHex) {
+    if (this.walletPassphrase) {
+      await this.call('walletpassphrase', [this.walletPassphrase, 30]).catch((err) => {
+        logger.warn('walletpassphrase call failed (wallet may already be unlocked):', err.message);
+      });
+    }
+    const result = await this.call('send', { outputs: [{ data: dataHex }], fee_rate: this.feeRate });
+    if (!result || !result.complete || !result.txid) {
+      throw new Error('RPC send did not return a complete, broadcast transaction');
+    }
+    return result.txid;
+  }
 }
 
 module.exports = S256RpcClient;

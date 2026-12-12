@@ -61,6 +61,20 @@ module.exports = {
   db: {
     path: process.env.DATABASE_PATH || './data/faucet.json',
   },
+  // Optional: free timestamps for the sha256coin.eu/timestamp page (see
+  // src/services/stampService.js). Paid from its own wallet in the same node,
+  // so the faucet's balance is never touched. Off until STAMP_RPC_WALLET and
+  // both Turnstile keys are set.
+  stamp: {
+    wallet: process.env.STAMP_RPC_WALLET || '',
+    walletPassphrase: process.env.STAMP_RPC_WALLET_PASSPHRASE || '',
+    // Stamps one visitor (IP address) may make in 24 hours.
+    perVisitorDaily: num('STAMP_PER_VISITOR_DAILY', 3),
+    // Stamps everyone together may make in 24 hours: a cap on what a
+    // determined abuser with many addresses could cost.
+    totalDaily: num('STAMP_TOTAL_DAILY', 100),
+    dbPath: process.env.STAMP_DATABASE_PATH || './data/stamps.json',
+  },
   // Optional: shown in /faucet-help and on the /faucet page (only when set) for
   // people who want to support development rather than just refill the
   // faucet wallet. The BTC/BCH addresses are web-page-only (kept out of

@@ -4,6 +4,7 @@ const config = require('../config');
 const faucetApi = require('./routes/faucetApi');
 const statusApi = require('./routes/statusApi');
 const webClaimApi = require('./routes/webClaimApi');
+const stampApi = require('./routes/stampApi');
 
 function createServer() {
   const app = express();
@@ -14,8 +15,8 @@ function createServer() {
   // web-claim route.
   app.set('trust proxy', 'loopback');
 
-  // JSON API only: the public page lives on the website (sha256coin.eu/faucet),
-  // which proxies /faucet/status and /faucet/claim here.
+  // JSON API only: the public pages live on the website (sha256coin.eu/faucet
+  // and /timestamp), which proxies /faucet/status, /faucet/claim and /stamp/* here.
   app.use(helmet());
   app.disable('x-powered-by');
 
@@ -25,6 +26,8 @@ function createServer() {
   // by this app's own Discord bot) and is never proxied.
   app.use('/faucet', statusApi);
   app.use('/faucet', webClaimApi);
+  // /stamp/* is proxied by the website too (sha256coin.eu/timestamp).
+  app.use('/stamp', stampApi);
   app.use('/api', faucetApi);
 
   return app;

@@ -26,11 +26,44 @@ claim rules, and a small JSON API that the website proxies to.
 - Cooldown: `FAUCET_COOLDOWN_HOURS` (default 24), per Discord user (or per visitor IP on the web) **and** per
   destination address, whichever was used more recently. A failed send does not use up the cooldown.
 - A short throttle (5 s) stops one user from hammering the command.
+- A web claim's identity is the visitor's IP address (`web:<ip>`). It is replaced with `web:removed` once the
+  claim is older than the cooldown or 48 hours, whichever is longer, and it is never written to the log. The
+  website's privacy policy promises this.
 - Every send uses the explicit fee rate `S256_FEE_RATE` (default 1 sat/vB). The node cannot estimate fees on a
   quiet chain and has no fallback fee, so a plain `sendtoaddress` fails.
 
 Settings are read from `.env` when the service starts. Changing them needs a restart, and the website page and
 the Discord commands pick them up from there.
+
+## Timestamps
+
+The service also makes free timestamps for the page at
+[sha256coin.eu/timestamp](https://sha256coin.eu/timestamp). The visitor's browser computes the SHA-256 of a file
+(the file is never uploaded) and sends only that hash. This service writes it into an OP_RETURN output, paid from
+its own wallet (`STAMP_RPC_WALLET`), at the same `S256_FEE_RATE` as the faucet:
+
+```
+6a 25 53 32 35 36 01 <32-byte SHA-256>
+OP_RETURN, push 37 bytes: "S256", format version 01, the hash
+```
+
+The explorer recognises exactly this layout (`app/stamps.js` there) and answers `/api/stamp/<hash>`, so the two
+must change together.
+
+- `GET /stamp/status` - whether stamping is on, the stamp wallet's balance, the limits and the Turnstile site key.
+- `POST /stamp/create` `{ hash, turnstileToken }` - makes a stamp. A hash this service already stamped is answered
+  with the existing stamp (`existing: true`) and costs nothing.
+- `GET /stamp/lookup/<hash>` - this service's own record of a stamp (txid, time), to show a stamp before its block
+  is mined. The explorer is the source of truth once it is.
+
+Rules: Turnstile on every create; `STAMP_PER_VISITOR_DAILY` per visitor IP (default 3) and `STAMP_TOTAL_DAILY` for
+everyone together (default 100) per 24 hours; one attempt per 5 s per visitor; a failed stamp does not count.
+Records are kept in `STAMP_DATABASE_PATH`; the visitor's IP is removed from a record after 48 hours.
+
+Costs: one stamp is about 170 vB, so 0.0000017 S256 at 1 sat/vB. Each stamp spends the change of the one before,
+and the node accepts at most 25 unconfirmed transactions in such a chain: from a wallet holding a single coin, the
+26th stamp within one block is refused (`busy`, try again after the next block). Several separate coins in the
+stamp wallet raise that ceiling.
 
 ## Layout
 
@@ -43,7 +76,8 @@ src/
   rpc/                  node RPC client (S256) and a mock used when no RPC is configured
   services/             claim rules, address checks, throttle, market data, TA
   security/hmac.js      signs the bot-to-API request
-  web/                  JSON API: /faucet/status, /faucet/claim (public), /api/claim (loopback only)
+  stampDb.js            timestamp records in a JSON file
+  web/                  JSON API: /faucet/status, /faucet/claim, /stamp/* (public), /api/claim (loopback only)
   utils/
 test/                   unit tests (npm test)
 ```
