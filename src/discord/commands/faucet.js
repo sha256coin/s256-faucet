@@ -55,9 +55,13 @@ async function execute(interaction) {
       break;
     case 'cooldown':
       await interaction.editReply(
-        `You (or that address) already claimed within the last ${config.faucet.cooldownHours}h. Try again in ${formatDuration(
-          result.retryAfterMs
-        )}.`
+        `${
+          result.blockedBy === 'address'
+            ? 'That address already received coins'
+            : result.blockedBy === 'claimer'
+              ? 'You already claimed (with another address)'
+              : 'You (or that address) already claimed'
+        } within the last ${config.faucet.cooldownHours}h. Try again in ${formatDuration(result.retryAfterMs)}.`
       );
       break;
     case 'placeholder_detected':

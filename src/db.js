@@ -1,5 +1,6 @@
 const path = require('node:path');
 const fs = require('node:fs');
+const { ipKeyGenerator } = require('express-rate-limit');
 const config = require('./config');
 
 // Dependency-free JSON-file store instead of node:sqlite (which needs
@@ -37,6 +38,24 @@ function forgetOldIps() {
   }
 }
 
+/**
+ * Who a claim counts against. A Discord user is their id. A web visitor is
+ * their IP, but for IPv6 the whole /64: one home or phone gets a /64 and can
+ * pick any address in it, so comparing full IPv6 addresses let one visitor
+ * claim again and again (2026-12-19: 15 claims from one /64 in 14 minutes).
+ * IPv4 (also written as ::ffff:a.b.c.d) stays the single address.
+ */
+function claimerKey(identity) {
+  if (typeof identity !== 'string' || !identity.startsWith('web:') || identity === WEB_IDENTITY_REMOVED) {
+    return identity;
+  }
+  try {
+    return `web:${ipKeyGenerator(identity.slice(4), 64)}`;
+  } catch {
+    return identity;
+  }
+}
+
 function persist() {
   forgetOldIps();
   const tmpPath = `${config.db.path}.tmp`;
@@ -52,26 +71,34 @@ function persist() {
  * only 'sent' would let both through. A 'failed' claim intentionally does
  * NOT block - it frees the cooldown slot for a retry.
  *
- * Returns { allowed: true, claimId } or { allowed: false, retryAfterMs }.
+ * Returns { allowed: true, claimId } or { allowed: false, retryAfterMs, blockedBy },
+ * blockedBy = 'address' (that address claimed) or 'claimer' (that Discord user
+ * or web visitor claimed, with another address).
  */
 function reserveClaim(discordUserId, address, cooldownMs) {
   const cutoff = Date.now() - cooldownMs;
+  const claimer = claimerKey(discordUserId);
 
   let mostRecentBlocking = null;
+  let addressBlocked = false;
   for (const c of claims) {
     if (
       (c.status === 'sent' || c.status === 'pending') &&
       c.createdAt > cutoff &&
-      (c.discordUserId === discordUserId || c.address === address) &&
-      (!mostRecentBlocking || c.createdAt > mostRecentBlocking.createdAt)
+      (claimerKey(c.discordUserId) === claimer || c.address === address)
     ) {
-      mostRecentBlocking = c;
+      if (c.address === address) addressBlocked = true;
+      if (!mostRecentBlocking || c.createdAt > mostRecentBlocking.createdAt) mostRecentBlocking = c;
     }
   }
 
   if (mostRecentBlocking) {
     const retryAfterMs = mostRecentBlocking.createdAt + cooldownMs - Date.now();
-    return { allowed: false, retryAfterMs: Math.max(retryAfterMs, 0) };
+    return {
+      allowed: false,
+      retryAfterMs: Math.max(retryAfterMs, 0),
+      blockedBy: addressBlocked ? 'address' : 'claimer',
+    };
   }
 
   const claim = {
@@ -109,4 +136,4 @@ function close() {
 // Records written before IPs were removed after 48 hours: clean them now.
 if (claims.length) persist();
 
-module.exports = { reserveClaim, markClaimSent, markClaimFailed, close };
+module.exports = { reserveClaim, markClaimSent, markClaimFailed, close, claimerKey };

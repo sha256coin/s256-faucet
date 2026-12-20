@@ -53,6 +53,7 @@ test('the same user cannot claim a second address within the cooldown', async ()
     const r = await claim('user-1', legacyAddress(9));
     assert.equal(r.ok, false);
     assert.equal(r.reason, 'cooldown');
+    assert.equal(r.blockedBy, 'claimer');
   } finally {
     Date.now = realNow;
   }
@@ -62,6 +63,7 @@ test('the same address cannot be claimed by another user within the cooldown', a
   const r = await claim('user-2', A1);
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'cooldown');
+  assert.equal(r.blockedBy, 'address');
   assert.ok(r.retryAfterMs > 0);
 });
 

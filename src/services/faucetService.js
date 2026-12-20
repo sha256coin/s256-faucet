@@ -22,12 +22,13 @@ const MIN_ATTEMPT_INTERVAL_MS = 5000;
  *   { ok: false, reason: 'rate_limited', retryAfterMs }
  *   { ok: false, reason: 'invalid_address' }
  *   { ok: false, reason: 'placeholder_detected' }
- *   { ok: false, reason: 'cooldown', retryAfterMs }
+ *   { ok: false, reason: 'cooldown', retryAfterMs, blockedBy: 'address' | 'claimer' }
  *   { ok: false, reason: 'faucet_empty' }
  *   { ok: false, reason: 'send_failed' }
  */
 async function claim(discordUserId, rawAddress) {
-  const throttle = checkAndRecordAttempt(discordUserId, MIN_ATTEMPT_INTERVAL_MS);
+  // Same key as the cooldown: an IPv6 visitor is their whole /64 (see db.js).
+  const throttle = checkAndRecordAttempt(db.claimerKey(discordUserId), MIN_ATTEMPT_INTERVAL_MS);
   if (!throttle.allowed) {
     return { ok: false, reason: 'rate_limited', retryAfterMs: throttle.retryAfterMs };
   }
@@ -47,7 +48,7 @@ async function claim(discordUserId, rawAddress) {
 
   const reservation = db.reserveClaim(discordUserId, address, COOLDOWN_MS);
   if (!reservation.allowed) {
-    return { ok: false, reason: 'cooldown', retryAfterMs: reservation.retryAfterMs };
+    return { ok: false, reason: 'cooldown', retryAfterMs: reservation.retryAfterMs, blockedBy: reservation.blockedBy };
   }
 
   const { claimId } = reservation;

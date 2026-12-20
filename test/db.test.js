@@ -38,3 +38,27 @@ test('a recent web claim still blocks the same visitor; a removed one blocks nob
   assert.equal(db.reserveClaim('web:198.51.100.4', 's21qnew1', 24 * HOUR).allowed, false);
   assert.equal(db.reserveClaim('web:removed', 's21qnew2', 24 * HOUR).allowed, true);
 });
+
+test('IPv6: the whole /64 is one visitor; another /64 is someone else', () => {
+  assert.equal(db.reserveClaim('web:2001:db8:1:2::a', 's21qv6one', 24 * HOUR).allowed, true);
+  const again = db.reserveClaim('web:2001:db8:1:2:ffff:ffff:ffff:9', 's21qv6two', 24 * HOUR);
+  assert.equal(again.allowed, false);
+  assert.equal(again.blockedBy, 'claimer');
+  assert.ok(again.retryAfterMs > 23 * HOUR);
+  assert.equal(db.reserveClaim('web:2001:db8:1:3::a', 's21qv6three', 24 * HOUR).allowed, true);
+});
+
+test('the reply says whether the address or the claimer matched', () => {
+  const byAddress = db.reserveClaim('web:203.0.113.9', 's21qv6one', 24 * HOUR);
+  assert.deepEqual([byAddress.allowed, byAddress.blockedBy], [false, 'address']);
+  // the same IPv4 written as an IPv4-mapped IPv6 address is the same visitor
+  const mapped = db.reserveClaim('web:::ffff:198.51.100.4', 's21qnew3', 24 * HOUR);
+  assert.deepEqual([mapped.allowed, mapped.blockedBy], [false, 'claimer']);
+});
+
+test('claimerKey: Discord ids and removed identities stay as they are', () => {
+  assert.equal(db.claimerKey('123456789'), '123456789');
+  assert.equal(db.claimerKey('web:removed'), 'web:removed');
+  assert.equal(db.claimerKey('web:198.51.100.4'), 'web:198.51.100.4');
+  assert.equal(db.claimerKey('web:2001:DB8:0001:0002::9'), 'web:2001:db8:1:2::/64');
+});
